@@ -83,7 +83,7 @@ local program_icons = {
 	["opencode.exe"] = wezterm.nerdfonts.cod_code,
 }
 
--- В Windows WezTerm может принять вспомогательный процесс за активную программу. Учитываем, кто его запустил
+-- On Windows, WezTerm can report a helper as the active program. Check which program launched it
 local function index_process(process, root, roots_by_pid, program)
 	roots_by_pid[process.pid] = root
 	if not program and program_icons[process.name:lower()] then
@@ -111,7 +111,7 @@ local function pane_root(pane, roots_by_pid, cached_pid)
 	end
 end
 
--- В стандартном заголовке Codex перед именем чата бывает индикатор активности, а после него идёт проект
+-- Codex may put an activity indicator before the chat name and the project name after it
 local function codex_session_name(title)
 	title = title:gsub("^● ", ""):gsub("^%[ [!.] %] Action Required | ", "")
 	local first, rest = title:match("^(%S+) (.+)$")
@@ -156,7 +156,7 @@ local pane_roots = {}
 local last_scan = 0
 
 wezterm.on("update-status", function(window)
-	-- В WezTerm 20240203 обновление статуса запускает таймер следующей проверки
+	-- In WezTerm 20240203, updating the status schedules the next check
 	window:set_right_status("")
 	local now = os.time()
 	if now == last_scan then
@@ -173,7 +173,7 @@ wezterm.on("update-status", function(window)
 		index_process(process, { pid = process.pid, latest = 0 }, roots_by_pid)
 	end
 
-	-- При перезагрузке конфигурации отличаем введённое имя от заголовка с иконкой
+	-- After a config reload, distinguish custom tab names from titles generated with an icon
 	local previous = wezterm.GLOBAL.program_titles or {}
 	local titles = {}
 	local roots = {}
